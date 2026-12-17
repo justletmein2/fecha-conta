@@ -735,21 +735,6 @@ html[data-tema="escuro"] { --papel: #262046; --tinta: #f1ecff; --escuro-txt: #2b
 /* no tema claro do Forma Palavras o fundo é colorido: mantém o branco translúcido */
 
 
-/* logo em pecinhas iguais às do tabuleiro: as letras vão sendo "achadas" uma a uma */
-.logo-pecas { gap: 6px; }
-.logo-pecas .linha-logo { display: flex !important; gap: 5px; justify-content: center; text-shadow: none !important; }
-.logo-pecas .lt { width: clamp(34px, 10.4vw, 48px); aspect-ratio: 1; border-radius: 22%; background: var(--c); display: grid; place-items: center;
-  font-size: clamp(22px, 7.4vw, 34px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25);
-  box-shadow: inset 0 -5px 0 rgba(0,0,0,.15), 0 3px 0 rgba(0,0,0,.25);
-  animation: achaLogo 4.4s ease-in-out infinite; animation-delay: calc(var(--i) * .15s + .6s); }
-.logo-pecas .linha-logo:first-child { transform: rotate(-3deg); }
-.logo-pecas .linha-logo:last-child { transform: rotate(2deg); }
-@keyframes achaLogo {
-  0%, 6% { background: var(--c); color: #fff; transform: none; }
-  10% { background: #fff; color: var(--rosa); text-shadow: none; transform: translateY(-6px) scale(1.14); }
-  14%, 52% { background: #fff; color: var(--rosa); text-shadow: none; transform: scale(1.05); }
-  60%, 100% { background: var(--c); color: #fff; transform: none; } }
-@media (max-height: 700px) { .logo-pecas .lt { width: clamp(30px, 9.4vw, 42px); font-size: clamp(20px, 6.6vw, 30px); } }
 
 /* Pião */
 .tabuleiro.girado { transform: rotate(var(--giro)); }
@@ -786,13 +771,28 @@ html[data-tema="escuro"] { --papel: #262046; --tinta: #f1ecff; --escuro-txt: #2b
    FECHA CONTA (daqui pra cima é o estilo do Forma Palavras)
    ===================================================================== */
 #blocoCodigo { display: flex; flex-direction: column; gap: 10px; }
-.logo-pecas .linha-logo:nth-child(2) { transform: rotate(2deg); }
-.logo-pecas .logo-igual { display: flex !important; align-items: center; gap: 8px; margin-top: 6px; text-shadow: none !important; }
-.logo-igual i { font-style: normal; font-size: 44px; line-height: 1; color: #fff; text-shadow: 0 4px 0 var(--roxo-esc); }
-.logo-igual b { display: grid; place-items: center; min-width: 72px; height: 56px; padding: 0 12px; border-radius: 16px; background: #fff; color: var(--rosa); font-size: 40px; line-height: 1;
-  box-shadow: inset 0 -5px 0 rgba(0,0,0,.1), 0 4px 0 rgba(0,0,0,.25); transform: rotate(-3deg); }
-.logo-igual b.gira { animation: viraNum .5s cubic-bezier(.3,1.6,.6,1); }
-@keyframes viraNum { from { transform: rotate(-3deg) rotateX(90deg) scale(.8); } }
+/* logo: o próprio painel do jogo. Os parênteses "fecham" a CONTA */
+.logo-painel { --p: clamp(38px, 11.6vw, 50px); margin: 56px auto 4px; padding: 14px 20px 16px; width: fit-content; display: flex; flex-direction: column; align-items: center; gap: 9px; line-height: 1;
+  border-radius: 28px; background: var(--roxo-esc); box-shadow: 0 8px 0 rgba(0,0,0,.25), inset 0 0 0 4px rgba(255,255,255,.15); transform: rotate(-2deg); }
+[data-tema="escuro"] .logo-painel { background: #0f0b22; }
+.lg-linha { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.lg-p, .lg-linha i { display: grid; place-items: center; font-style: normal; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); box-shadow: inset 0 -5px 0 rgba(0,0,0,.15), 0 3px 0 rgba(0,0,0,.25); }
+.lg-p { width: var(--p); height: calc(var(--p) * 1.1); border-radius: 14px; background: var(--c); font-size: calc(var(--p) * .72); }
+.lg-par { padding: 0 13px; }
+.lg-par::before { content: ''; position: absolute; inset: -3px 0; border: 6px solid var(--amarelo); border-top-color: transparent; border-bottom-color: transparent; border-radius: 24px; }
+.lg-baixo { margin-top: 3px; }
+.lg-linha i { width: calc(var(--p) * .78); height: calc(var(--p) * .74); border-radius: 12px; background: #a98bff; font-size: calc(var(--p) * .6); transition: transform .12s, background .12s; }
+.lg-linha i.aperta { transform: translateY(3px) scale(.92); background: var(--verde); }
+.lg-linha em { font-style: normal; font-weight: 800; color: #fff; font-size: calc(var(--p) * .72); margin: 0 2px 0 6px; }
+#logoNum { min-width: 1.25em; text-align: left; font-size: calc(var(--p) * .98); font-weight: 800; color: var(--amarelo); text-shadow: 0 4px 0 rgba(0,0,0,.3); font-variant-numeric: tabular-nums; }
+#logoNum.gira { animation: viraNum .5s cubic-bezier(.3,1.6,.6,1); }
+.logo-painel.fechou .lg-p { animation: lgPula .45s calc(var(--i) * 35ms) both; }
+.logo-painel.fechou .lg-par::before { animation: lgFecha .5s; }
+@keyframes viraNum { from { transform: rotateX(90deg) scale(.8); } }
+@keyframes lgPula { 40% { transform: translateY(-6px) scale(1.05); background: var(--verde); } }
+@keyframes lgFecha { from { inset: -3px -14px; opacity: 0; } }
+@media (max-height: 700px) { .logo-painel { --p: clamp(34px, 10.4vw, 44px); margin-top: 50px; padding: 11px 18px 13px; gap: 7px; } }
+@media (prefers-reduced-motion: reduce) { .logo-painel *, .logo-painel *::before { animation: none !important; } }
 
 /* escolha do número */
 #telaSala { padding-top: max(60px, calc(env(safe-area-inset-top) + 50px)); }

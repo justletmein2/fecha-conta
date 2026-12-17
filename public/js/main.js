@@ -790,13 +790,17 @@ if (PREVIA) {
 if (!PREVIA && !net.modoLocal() && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 desenharInicio();
 sincronizarPerfil().then(voltarPraSala);
-// animação do título: o número do "= 10" vai mudando
-const VOLTAS = [10, 7, 24, 15, 10, 36, 8];
+// animação do título: aperta um sinal, a conta "fecha" e o número muda
+const VOLTAS = [10, 7, 24, 15, 36, 8];
 let volta = 0;
 setInterval(() => {
-  if (S.fase !== 'inicio') return;
-  const e = $('logoNum'); volta = (volta + 1) % VOLTAS.length; e.textContent = VOLTAS[volta];
-  e.classList.remove('gira'); void e.offsetWidth; e.classList.add('gira');
-}, 2600);
+  if (S.fase !== 'inicio' || document.hidden) return;
+  const logo = document.querySelector('.logo-painel'), e = $('logoNum'), teclas = logo.querySelectorAll('i'), k = teclas[volta % teclas.length];
+  k.classList.add('aperta'); logo.classList.remove('fechou'); e.classList.remove('gira');
+  setTimeout(() => {
+    k.classList.remove('aperta'); volta = (volta + 1) % VOLTAS.length; e.textContent = VOLTAS[volta];
+    logo.classList.add('fechou'); e.classList.add('gira');
+  }, 220);
+}, 3000);
 
 if (net.modoLocal()) Object.assign(window, { __poder: t => fx.aplicar(t), __S: S, __net: net, __tab: tab, __sol: n => solucaoSimples(n, S.alvo) });
