@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<title>Fecha Conta</title>
+<meta name="description" content="Jogo de contas multiplayer: 4 números, um alvo escolhido pelo anfitrião e 3 minutos pra fechar o máximo de contas.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fecha Conta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fecha Conta">
+<meta property="og:title" content="Fecha Conta 🧮 Bora jogar?">
+<meta property="og:description" content="Quatro números, um alvo, 3 minutos. Quem fecha mais contas?">
+<meta property="og:image" content="https://justletmein2.github.io/fecha-conta/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://justletmein2.github.io/fecha-conta/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ceu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<div class="sons">
+  <button id="btnTema" class="redondo" aria-label="Tema escuro">🌙</button>
+  <button id="btnMusica" class="redondo" aria-label="Música">🎵</button>
+  <button id="btnEfeitos" class="redondo" aria-label="Efeitos sonoros">🔔</button>
+</div>
+
+<!-- INÍCIO -->
+<section id="telaInicio" class="tela ativa">
+  <h1 class="logo logo-pecas" aria-label="Fecha Conta">
+    <span class="linha-logo"><b class="lt" style="--c:#ff7eb6;--i:0">F</b><b class="lt" style="--c:#ffb14e;--i:1">E</b><b class="lt" style="--c:#ffe14d;--i:2">C</b><b class="lt" style="--c:#7be38a;--i:3">H</b><b class="lt" style="--c:#5ad1ff;--i:4">A</b></span>
+    <span class="linha-logo"><b class="lt" style="--c:#a98bff;--i:5">C</b><b class="lt" style="--c:#ff7eb6;--i:6">O</b><b class="lt" style="--c:#ffb14e;--i:7">N</b><b class="lt" style="--c:#ffe14d;--i:8">T</b><b class="lt" style="--c:#7be38a;--i:9">A</b></span>
+    <span class="logo-igual" aria-hidden="true"><i>=</i><b id="logoNum">10</b></span>
+  </h1>
+  <p class="sub"><b>4 números</b>, um alvo, <b>3 minutos</b>. Quem fecha mais contas?</p>
+
+  <div class="cartao perfil-card">
+    <div class="perfil-resumo">
+      <button id="btnEditar" class="avatar-btn" aria-label="Personalizar meu boneco"></button>
+      <div class="perfil-info">
+        <div id="tagResumo" class="tag-resumo">—</div>
+        <div class="nivel-linha"><span id="nivelResumo" class="nivel">Nv 1</span><div class="xp"><div id="xpBarra"></div></div></div>
+        <button id="btnEditar2" class="mini">✏️ Personalizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cartao">
+    <p id="notaPrevia" class="aviso" hidden>🧪 Prévia: aqui o adversário é um robô. As salas com a galera funcionam quando o jogo for publicado.</p>
+    <button id="btnSalaFixa" class="botao roxo" hidden>💜 Entrar na sala CALU</button>
+    <button id="btnCriar" class="botao rosa">✨ Criar sala</button>
+    <div id="blocoCodigo">
+      <div class="ou">ou entre numa sala</div>
+      <div class="linha-codigo">
+        <input id="codigo" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala" autocapitalize="characters" autocomplete="off">
+        <button id="btnEntrar" class="botao azul">Entrar</button>
+      </div>
+    </div>
+    <button id="btnSolo" class="botao verde">🎯 Treinar sozinho</button>
+  </div>
+  <p id="erroInicio" class="erro" role="alert"></p>
+
+  <details class="regras">
+    <summary>Como jogar?</summary>
+    <ul>
+      <li>Use os <b>4 números</b>, uma vez cada, pra dar o número que o anfitrião escolheu.</li>
+      <li>Toque num sinal e ele entra na vaga que está piscando. Fechou a conta? Já vem a próxima.</li>
+      <li>Pra trocar dois números de lugar, toque num e depois no outro (ou arraste).</li>
+      <li>Pra trocar um sinal, toque nele e escolha outro. Dois toques tiram o sinal.</li>
+      <li><b>( )</b>: toque no primeiro e no último número que ficam dentro. Toque em ( ) de novo pra tirar.</li>
+      <li>Vale a regra da escola: × e ÷ vêm antes de + e −.</li>
+      <li>Travou? <b>Pular</b> não tira ponto, e a conta volta no fim da fila.</li>
+      <li>Todo mundo recebe as mesmas contas, na mesma ordem. Cada conta fechada vale 1, e quem fechar mais ganha.</li>
+      <li>Modo Atrapalhar: depois de 1 minuto, a cada 30 segundos quem estiver em último escolhe alguém pra atrapalhar.</li>
+    </ul>
+  </details>
+  <a id="linkHub" class="voltarHub" href="../">🎮 Outros jogos</a>
+</section>
+
+<!-- SALA DE ESPERA -->
+<section id="telaSala" class="tela">
+  <div class="cartao" id="cartaoCodigo">
+    <div class="rotulo">Código da sala</div>
+    <div id="codigoSala" class="codigo-grande">----</div>
+    <button id="btnCompartilhar" class="botao amarelo">📲 Chamar a galera</button>
+  </div>
+  <div class="cartao alvo-cartao">
+    <div class="rotulo" id="alvoQuem">Escolha o número da partida</div>
+    <div class="alvo-escolha">
+      <button id="btnMenos" class="passo" aria-label="Diminuir">−</button>
+      <div class="alvo-visor"><b id="alvoGrande">10</b><small id="alvoDif"></small></div>
+      <button id="btnMais" class="passo" aria-label="Aumentar">+</button>
+    </div>
+    <div id="alvoControles">
+      <input type="range" id="rangeAlvo" min="1" max="100" step="1" value="10" aria-label="Número da partida">
+      <div id="alvoAtalhos" class="atalhos"><button class="atalho" data-v="10">10</button><button class="atalho" data-v="24">24</button><button class="atalho" data-v="36">36</button><button class="atalho" data-v="50">50</button><button class="atalho" id="btnSorte">🎲 Sortear</button></div>
+    </div>
+  </div>
+  <div class="cartao" id="cartaoJogadores">
+    <div class="rotulo">Jogadores <span id="qtdJog"></span></div>
+    <ul id="listaJog" class="lista-jog"></ul>
+  </div>
+  <div class="cartao" id="linhaAtrapalhar">
+    <label class="chave">
+      <input type="checkbox" id="chkAtrapalhar">
+      <span class="trilho"></span>
+      <span>Atrapalhar 😈 <small>(a partir de 1 minuto, quem estiver em último ganha poderes pra atrapalhar os outros)</small></span>
+    </label>
+  </div>
+  <button id="btnComecar" class="botao rosa enorme">🚀 Começar!</button>
+  <p id="esperando" class="sub">Esperando quem criou a sala começar…</p>
+  <button id="btnSairSala" class="link">Sair</button>
+</section>
+
+<!-- JOGO -->
+<section id="telaJogo" class="tela">
+  <div class="topo-jogo">
+    <div class="tempo"><div id="barraTempo" class="barra"></div><span id="txtTempo">3:00</span></div>
+    <div class="meus-pontos"><span id="meusPontos">0</span><small>✓</small></div>
+  </div>
+  <div id="placarVivo" class="placar-vivo"></div>
+  <div id="avisoEspectador" class="aviso-espectador" hidden>👀 Partida em andamento: você entra na próxima!</div>
+  <div class="bolha-wrap"><div id="bolha" class="bolha" aria-live="polite"></div></div>
+  <div class="tabuleiro-wrap">
+    <div id="tabuleiro" class="tabuleiro painel"></div>
+    <div id="contagem" class="contagem" hidden>3</div>
+  </div>
+  <div class="achadas-wrap">
+    <div class="rotulo"><span id="qtdAchadas">0</span> <span id="txtAchadas">contas fechadas</span></div>
+    <div id="achadas" class="achadas"></div>
+  </div>
+  <div id="painelTeste" class="cartao" hidden><div class="rotulo">🧪 Testar um poder em você</div><div id="testePoderes" class="teste-poderes"></div></div>
+  <button id="btnSairJogo" class="link">Sair</button>
+</section>
+
+<!-- RECAPITULAÇÃO -->
+<section id="telaRecap" class="tela">
+  <div id="recapPlacar" class="recap-placar"></div>
+  <div class="recap-topo">
+    <div id="recapSecao" class="recap-secao"></div>
+    <div id="recapProg" class="recap-prog"></div>
+  </div>
+  <div id="recapPalco" class="recap-palco"></div>
+  <div id="recapCtl" class="recap-ctl">
+    <button id="btnPausa" class="botao amarelo">⏸ Pausar</button>
+    <button id="btnRapido" class="botao rosa">⏩ Acelerar</button>
+    <button id="btnPular" class="botao azul">⏭ Pular</button>
+  </div>
+  <p id="recapAviso" class="sub"></p>
+  <div id="reacoes" class="reacoes" aria-label="Reações"></div>
+</section>
+
+<!-- RESULTADO -->
+<section id="telaFim" class="tela">
+  <h2 class="titulo-fim">🏁 Fim de jogo!</h2>
+  <div id="podio" class="podio"></div>
+  <div id="ganhos" class="cartao ganhos" hidden></div>
+  <div id="ranking" class="cartao ranking"></div>
+  <div class="cartao" id="cartaoEscondidas">
+    <div class="rotulo">🔎 Contas que ninguém fechou</div>
+    <div id="escondidas" class="achadas soltas"></div>
+  </div>
+  <button id="btnDeNovo" class="botao rosa enorme">🔁 Jogar de novo</button>
+  <button id="btnConfigSala" class="botao amarelo">⚙️ Mudar o número ou a sala</button>
+  <p id="esperandoNovo" class="sub">Esperando quem criou a sala começar outra…</p>
+  <button id="btnSairFim" class="link">Voltar ao início</button>
+</section>
+
+<div id="poderSheet" class="poder-sheet" hidden role="dialog" aria-label="Escolha quem atrapalhar">
+  <div class="poder-topo">
+    <span id="poderIcone" class="poder-icone">🧊</span>
+    <div class="poder-info">
+      <b>😈 Você tá em último! Use <span id="poderNome"></span> em:</b>
+      <small id="poderDesc"></small>
+    </div>
+  </div>
+  <div id="poderAlvos" class="poder-alvos"></div>
+  <div class="poder-tempo"><div id="poderBarra"></div></div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<div id="confete" class="confete" aria-hidden="true"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
