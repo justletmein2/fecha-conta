@@ -1,7 +1,7 @@
 // Service worker: deixa o jogo abrir sem internet (treino sozinho) e carregar mais rápido.
 // Código do jogo: tenta a rede primeiro (sempre a versão nova) e usa a cópia guardada se cair.
 // Imagens e fontes: usa a cópia guardada e atualiza por trás.
-const CACHE = 'fecha-conta-v2';
+const CACHE = 'fecha-conta-v3';
 const BASICO = ['./', 'index.html', 'style.css', 'manifest.json', 
   'js/main.js', 'js/net.js', 'js/contas.js', 'js/painel.js', 'js/recap.js', '/forma-palavras/js/avatar.js', '/forma-palavras/js/boneco-editor.js', '/forma-palavras/js/boneco-vivo.js',
   'js/efeitos.js', 'js/audio.js', 'js/config.js', 'icone-192.png', 'apple-touch-icon.png'];

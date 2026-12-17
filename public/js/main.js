@@ -790,17 +790,34 @@ if (PREVIA) {
 if (!PREVIA && !net.modoLocal() && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 desenharInicio();
 sincronizarPerfil().then(voltarPraSala);
-// animação do título: aperta um sinal, a conta "fecha" e o número muda
-const VOLTAS = [10, 7, 24, 15, 36, 8];
+// animação do título: um dedo arrasta uma letra pra cima da outra e elas trocam de lugar (é assim que se
+// troca os números no jogo); depois desfaz a troca, a conta "fecha" e o número muda
+const VOLTAS = [10, 7, 24, 15, 36, 8], TROCAS = [[1, 3], [5, 8], [0, 4], [6, 9]];
 let volta = 0;
-setInterval(() => {
-  if (S.fase !== 'inicio' || document.hidden) return;
-  const logo = document.querySelector('.logo-painel'), e = $('logoNum'), teclas = logo.querySelectorAll('i'), k = teclas[volta % teclas.length];
-  k.classList.add('aperta'); logo.classList.remove('fechou'); e.classList.remove('gira');
-  setTimeout(() => {
-    k.classList.remove('aperta'); volta = (volta + 1) % VOLTAS.length; e.textContent = VOLTAS[volta];
-    logo.classList.add('fechou'); e.classList.add('gira');
-  }, 220);
-}, 3000);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const parado = () => S.fase !== 'inicio' || document.hidden;
+async function trocarLetras(a, b, volta) { // volta = desfaz: a letra que estava no lugar da outra retorna
+  const dx = b.offsetLeft - a.offsetLeft, de = volta ? dx : 0, ate = volta ? 0 : dx, meio = (de + ate) / 2;
+  const dedo = document.createElement('span'); dedo.className = 'lg-dedo'; dedo.textContent = '👆'; a.appendChild(dedo); a.classList.add('pega');
+  const op = { duration: 900, easing: 'ease-in-out', fill: 'forwards' };
+  const A = a.animate([{ transform: `translateX(${de}px)` }, { transform: `translate(${de}px, -5px) scale(1.14) rotate(-4deg)`, offset: 0.22 }, { transform: `translate(${meio}px, -9px) scale(1.14) rotate(-4deg)`, offset: 0.55 }, { transform: `translate(${ate}px, -5px) scale(1.14) rotate(-4deg)`, offset: 0.85 }, { transform: `translateX(${ate}px)` }], op);
+  const B = b.animate([{ transform: `translateX(${-de}px)` }, { transform: `translateX(${-de}px)`, offset: 0.55 }, { transform: `translateX(${-ate}px)` }], op);
+  await Promise.allSettled([A.finished, B.finished]);
+  dedo.remove(); a.classList.remove('pega'); return [A, B];
+}
+(async () => {
+  const logo = document.querySelector('.logo-painel'), e = $('logoNum'), letras = [...logo.querySelectorAll('.lg-p')], teclas = logo.querySelectorAll('i');
+  if (!letras[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (;;) {
+    await espera(1300); if (parado()) continue;
+    const [i, j] = TROCAS[volta % TROCAS.length], k = teclas[volta % teclas.length];
+    logo.classList.remove('fechou'); e.classList.remove('gira');
+    const x = await trocarLetras(letras[i], letras[j], false); await espera(650);
+    const y = await trocarLetras(letras[i], letras[j], true); [...x, ...y].forEach(n => n.cancel());
+    k.classList.add('aperta'); await espera(220); k.classList.remove('aperta');
+    volta++; e.textContent = VOLTAS[volta % VOLTAS.length]; logo.classList.add('fechou'); e.classList.add('gira');
+    await espera(700);
+  }
+})();
 
 if (net.modoLocal()) Object.assign(window, { __poder: t => fx.aplicar(t), __S: S, __net: net, __tab: tab, __sol: n => solucaoSimples(n, S.alvo) });
