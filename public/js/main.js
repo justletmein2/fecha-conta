@@ -13,6 +13,7 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const DURACAO = Number(params.get('tempo')) || 180;
 const GRACA_RECAP = 2500; // espera as últimas contas chegarem antes de recapitular
+const MAX_PULOS = 5; // quantas vezes dá pra pular por partida
 const TOLERANCIA_ENTRADA = 10000; // quem entra depois disso espera a próxima
 
 const S = {
@@ -20,7 +21,7 @@ const S = {
   code: null, meta: null, players: {}, sairSala: null,
   round: -1, lista: [], alvo: 10, startAt: 0, dur: DURACAO,
   feitas: new Map(),     // indice -> {expr, ms}
-  fila: [], contaDesde: 0,
+  fila: [], puladas: [], contaDesde: 0,
   fase: 'inicio',        // inicio | sala | contagem | jogando | espera | recap | fim
   ultimaContagem: null, espectador: false, atrapalhar: false,
   recap: null, recapIni: 0, ctlSolo: {}, passoAtual: -1, ganhos: null,
@@ -372,9 +373,13 @@ async function iniciarRodada(m) {
     net.atualizarEu(S.code, { ...meuPublico(), online: true }).catch(() => {});
     toast('Você voltou pra partida! Suas contas estão salvas 👍');
   } else if (S.modo === 'online' && !espectador) {
-    net.atualizarEu(S.code, { ...meuPublico(), round: S.round, score: 0, count: 0, contas: null, ataque: null, online: true }).catch(() => {});
+    net.atualizarEu(S.code, { ...meuPublico(), round: S.round, score: 0, count: 0, contas: null, puladas: null, ataque: null, online: true }).catch(() => {});
   }
-  S.fila = S.lista.map((_, i) => i).filter(i => !S.feitas.has(i));
+  // puladas vão pro fim da fila (recarregar a página não devolve os pulos)
+  S.puladas = salvo ? String(salvo.puladas || '').split(',').filter(Boolean).map(Number).filter(i => S.lista[i]) : [];
+  const resta = S.lista.map((_, i) => i).filter(i => !S.feitas.has(i));
+  S.fila = [...resta.filter(i => !S.puladas.includes(i)), ...new Set(S.puladas.filter(i => resta.includes(i)))];
+  tab.setPulos(MAX_PULOS - S.puladas.length);
   tab.setAlvo(S.alvo); tab.travar(true); tab.setConta('0000'); $('tabuleiro').classList.add('coberto');
   atualizarMeu();
   $('telaJogo').classList.toggle('assistindo', espectador);
@@ -408,7 +413,11 @@ function resolveu(expr) {
 }
 function pular() { // vai pro fim da fila e volta depois que as outras acabarem
   if (S.fase !== 'jogando' || S.fila.length < 2) return;
-  S.fila.push(S.fila.shift()); som.sfx('whoosh'); mostrarConta();
+  if (S.puladas.length >= MAX_PULOS) { bolha('Acabaram os pulos! 💪', 'guia', 2200); som.sfx('bad'); return; }
+  const i = S.fila.shift(); S.fila.push(i); S.puladas.push(i);
+  tab.setPulos(MAX_PULOS - S.puladas.length);
+  if (S.modo === 'online') net.atualizarEu(S.code, { puladas: S.puladas.join(',') }).catch(() => {});
+  som.sfx('whoosh'); mostrarConta();
 }
 
 function desenharPlacarVivo() {

@@ -17,7 +17,7 @@ export function criarPainel(el, { onResolver, onMudar, onToque, onPular, onAviso
     <div class="teclas baixo">
       <button class="tile tecla" style="--cor:#ffb14e" data-a="par" aria-label="Parênteses"><span>( )</span></button>
       <button class="tile tecla" style="--cor:#8f7bd8" data-a="limpar"><span>Limpar</span></button>
-      <button class="tile tecla" style="--cor:#8f7bd8" data-a="pular"><span>Pular ⏭</span></button>
+      <button class="tile tecla" style="--cor:#8f7bd8" data-a="pular"><span>Pular <small></small></span></button>
     </div>`;
   const q = s => [...el.querySelectorAll(s)];
   const nums = q('.num'), vagas = q('.vaga'), sinais = q('.sinal'), teclas = q('.tecla');
@@ -162,6 +162,7 @@ export function criarPainel(el, { onResolver, onMudar, onToque, onPular, onAviso
       desenhar();
       nums.forEach((t, i) => { t.style.animationDelay = i * 45 + 'ms'; t.classList.remove('chega'); void t.offsetWidth; t.classList.add('chega'); });
     },
+    setPulos(n) { const t = teclas[2]; t.querySelector('small').textContent = n; t.classList.toggle('acabou', n <= 0); t.setAttribute('aria-label', `Pular: ${n} restantes`); },
     comemorar() { [...nums, ...vagas].forEach(t => { t.classList.remove('ok'); void t.offsetWidth; t.classList.add('ok'); setTimeout(() => t.classList.remove('ok'), 450); }); },
     tremer() { [...nums, ...vagas].forEach(t => { t.classList.remove('erro'); void t.offsetWidth; t.classList.add('erro'); setTimeout(() => t.classList.remove('erro'), 400); }); },
     travar(v) { travado = v; if (v) soltarPeca(); },
