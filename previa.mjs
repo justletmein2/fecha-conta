@@ -13,5 +13,5 @@ const css = fs.readFileSync('public/style.css', 'utf8'), js = r.outputFiles[0].t
 h = h.replace(/<link rel="(icon|apple-touch-icon|manifest)"[^>]*>\n/g, '').replace(/<meta (property="og|name="twitter)[^>]*>\n/g, '')
   .replace('</title>', '</title>\n<meta name="claude:search" content="Prévia jogável do Fecha Conta, jogo de matemática para celular: combine 4 números com + − × ÷ e parênteses pra dar o número escolhido, o máximo de vezes em 3 minutos, contra um robô. Tem poderes de atrapalhar e recapitulação. Parecido com 4=10, jogo do 24 e make 10.">')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>${css}</style>`)
-  .replace('<script type="module" src="js/main.js"></script>', () => `<script>globalThis.__PREVIA=true;</script>\n<script>${js}</script>`);
+  .replace('<script type="module" src="js/main.js"></script>', () => `<script>globalThis.__PREVIA=true;globalThis.__PREVIA_MUSICA='musica/partida.mp3';</script>\n<script>${js}</script>`);
 fs.writeFileSync(saida, h); console.log(saida, (h.length / 1024).toFixed(0) + ' KB');

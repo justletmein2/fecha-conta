@@ -50,10 +50,10 @@ if (typeof document !== 'undefined') {
 }
 
 // ---------- música gravada da partida ----------
-// Um arquivo só (feito na Suno): calma, remix produzido e perseguição, com as transições
+// Um arquivo só (feito na Suno): calma, remix cheio e pressão de relógio, com as transições
 // e a aceleração (1,08× nos 45 s finais) já gravadas. O jogo só toca sincronizado com o relógio
 // da partida. Enquanto o arquivo não chegou, toca a música de sintetizador no lugar.
-const ARQ_PARTIDA = globalThis.__PREVIA ? '' : '/forma-palavras/musica/partida.m4a';
+const ARQ_PARTIDA = globalThis.__PREVIA_MUSICA || 'musica/partida.m4a';
 const VOL_FAIXA = 1.6; // o arquivo é mais baixo que o sintetizador; equilibra
 let faixa = null, faixaGanho = null, faixaTocando = false, ultimoAjuste = 0;
 function prepararFaixa() {
